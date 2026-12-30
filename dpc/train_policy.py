@@ -1,6 +1,6 @@
 """Train a policy through one of the three models.
 python3 dpc/train_policy.py <op|arx|int> <units 0|1> <seed> 1000 <band = 0.12 - margin> <operator weights or -> <tag>
-NOMINAL=1 switches the unplanned demand off in training (ablation of Section 5.4)."""
+NOMINAL=1 switches the unplanned demand off in training (ablation of Section 5.5)."""
 import os,sys,time,numpy as np,torch,surrogate as S,dpc
 kind,units,seed,iters=sys.argv[1],sys.argv[2]=='1',int(sys.argv[3]),int(sys.argv[4]); band=float(sys.argv[5]); wt=sys.argv[6]; tag=sys.argv[7]; dpc.W['band']=band; torch.set_num_threads(1); torch.manual_seed(seed)
 g=S.FlowGeometry()

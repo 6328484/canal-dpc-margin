@@ -37,5 +37,15 @@ def conv():
     L=[('op_c0','Policy, operator'),('arx06_c0','Policy, linear, $m=6$ cm'),('arx_c0','Policy, linear, $m=0$'),('MPC_TOU@0.12@0.25','MPC, integrator'),('MPC_ARX@0.12@0.1','MPC, linear'),('op_u0','Policy, operator, units'),('MPC_ARX_r@0.09@0.1','Rounded MPC, linear, units')]
     P=D.pivot_table(index='controller',columns=['segments','dt_s'],values=Jc); rows=[l+'&'+'&'.join(f"{P.loc[n,g]:.2f}" for g in G)+'\\\\' for n,l in L]; print('\n'.join(rows))
     return "\\begin{table}[t]\\centering\\footnotesize\\setlength{\\tabcolsep}{4pt}\n\\caption{Cost $J$ on other grids and time steps (six test weeks, training seed 0). Bold: discretisation used in this paper.}\\label{tab:conv}\n\\begin{tabular}{lccccccc}\\toprule\nSegments&57&\\textbf{114}&228&456&114&228&456\\\\\nTime step, s&1800&\\textbf{1800}&1800&1800&900&900&450\\\\\\midrule\n"+"\n".join(rows)+"\\bottomrule\\end{tabular}\\end{table}\n"
-J=[('tabc',lambda:main_table('c',.03,"Continuous pump flow."+N+" Increases of the pump flow are counted in units of 15~m$^3$/s.",'tab:cont',('Moves','per day'))),('tabu',lambda:main_table('u',.03,"Whole pump units."+N+" $^{\\dagger}$~Margin 3~cm.",'tab:int',('Starts','per day'))),('tabr',rough),('tabn',nominal),('tabconv',conv)]
+def margin():
+    rows=[]
+    for m,t in ((0,'arx_'),(3,'arx09_'),(6,'arx06_'),(9,'arx03_')):
+        c=[]
+        for k in 'cu':
+            a=S.arr(S.P(t+k),Jc); r=None if m==6 else S.comp(S.P(t+k),S.P('arx06_'+k))
+            c.append(f"{a.mean():.2f}&{S.arr(S.P(t+k),Bc).mean():.1f}&"+('--' if r is None else f"${r['d']+0:+.2f}\\pm{r['ci']:.2f}$".replace('$-0.00','$0.00')))
+            if r: print(m,k,{x:round(float(y),4) for x,y in r.items()})
+        rows.append(f"{m}&"+'&'.join(c)+'\\\\')
+    return "\\begin{table}[t]\\centering\\footnotesize\n\\caption{Policy trained through the linear model with other margins: 60 test weeks, three training seeds. Difference from $m=6$~cm with 95\\% interval over the 20 seeds. The test weeks were not used to choose the margin.}\\label{tab:margin}\n\\begin{tabular}{ccccccc}\\toprule\n&\\multicolumn{3}{c}{Continuous pump flow}&\\multicolumn{3}{c}{Whole pump units}\\\\\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}\n$m$, cm&$J$&out of band, \\%&difference&$J$&out of band, \\%&difference\\\\\\midrule\n"+"\n".join(rows)+"\\bottomrule\\end{tabular}\\end{table}\n"
+J=[('tabm',margin),('tabc',lambda:main_table('c',.03,"Continuous pump flow."+N+" Increases of the pump flow are counted in units of 15~m$^3$/s.",'tab:cont',('Moves','per day'))),('tabu',lambda:main_table('u',.03,"Whole pump units."+N+" $^{\\dagger}$~Margin 3~cm.",'tab:int',('Starts','per day'))),('tabr',rough),('tabn',nominal),('tabconv',conv)]
 for n,f in J: open(f'{O}/{n}.tex','w').write(f()); print('written',n)
