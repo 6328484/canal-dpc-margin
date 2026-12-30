@@ -49,6 +49,10 @@ These scripts read only `results/`.
 | `MPC`, `MPC_r`, `MPC_ARX_r` | earlier versions, kept for the record; the rounded ones gave the unrounded flow to the observer |
 | `P`, `P_r` | local proportional control |
 
+## Configuration
+
+`config/config.json` lists all settings in one place: canal, pump, sediment, demand, tariff, cost weights, training of the operator and the policies, margin and files of every policy, settings of all predictive controllers, seeds, grids and statistics. It is written from the code by `python3 dpc/make_config.py`; `--check` tests that file and code agree. Sources of the physical values are in `MODEL.md`.
+
 ## Run the simulations again
 
 ```bash
