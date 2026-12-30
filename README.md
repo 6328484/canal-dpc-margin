@@ -29,7 +29,7 @@ These scripts read only `results/`.
 | `results/numerical_checks.json` | level differences between grids, mass balance of the scheme, costs without sediment |
 | `results/week.npz` | the week shown in Fig. 3 |
 
-`week_set` is `tuning` (seeds 31, 32: choice of margins and observer gains) `test` (seeds 11-30) or `confirmation` (seeds 41-60, frozen settings, see [PROTOCOL.md](PROTOCOL.md)). Seeds 11-16 belong to the first version of the study; seeds 17-30 were added after the policies and their margins had been fixed. The predictive controllers were tuned again later, on the tuning weeks only (`MPC2_*`, and gains below 0.25 for `MPC_TOU`). The three weeks of one seed share random numbers, so the statistics use the **seed** as the independent unit.
+`week_set` is `tuning` (seeds 31, 32: choice of margins and observer gains), `test` (seeds 11-30) or `confirmation` (seeds 41-60, frozen settings, see [PROTOCOL.md](PROTOCOL.md)). Seeds 11-16 belong to the first version of the study; seeds 17-30 were added after the policies and their margins had been fixed. The predictive controllers were tuned again later, on the tuning weeks only (`MPC2_*`, and gains below 0.25 for `MPC_TOU`). The three weeks of one seed share random numbers, so the statistics use the **seed** as the independent unit.
 
 ### Controller names
 
