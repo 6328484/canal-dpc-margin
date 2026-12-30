@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this code or these results, please cite the paper and this repository."
+title: "Code and results for: Training-model accuracy and safety margin in differentiable predictive control of a pumped irrigation canal"
+type: software
+authors:
+  - family-names: Abdujabborov
+    given-names: Zafar A.
+    affiliation: "National University of Uzbekistan named after Mirzo Ulugbek, Tashkent, Uzbekistan"
+    orcid: "https://orcid.org/0009-0000-3938-7562"
+  - family-names: Seytov
+    given-names: Aybek J.
+    affiliation: "University of World Economy and Diplomacy, Tashkent, Uzbekistan"
+    orcid: "https://orcid.org/0009-0002-8904-5178"
+repository-code: "https://github.com/6328484/canal-dpc-margin"
+license: MIT
+date-released: "2026-12-30"
