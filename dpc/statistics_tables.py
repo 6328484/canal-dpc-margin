@@ -6,13 +6,14 @@ averaged first. Policies: average over three training seeds first. Differences a
  - check: two-stage bootstrap over test seeds and training seeds."""
 import numpy as np,pandas as pd,sys
 from scipy.stats import t
-D=pd.read_csv('results/runs.csv'); D=D[D.week_set=='test']; SEEDS=list(range(11,31)); DAYS=[120,190,240]
+D=pd.read_csv('results/runs.csv'); D=D[D.week_set.isin(['test','confirmation'])]; SEEDS=list(range(11,31)); FRESH=list(range(41,61)); DAYS=[120,190,240]
 IX={k:g.set_index(['seed','start_day']) for k,g in D.groupby(['controller','manning_n0'])}
 # predictive controllers with the best margin and observer gain on the tuning weeks (name@band@gain, margin = 0.12 - band)
 TOU,ARX,FLAT,TOUR,ARXR='MPC_TOU@0.09@0.05','MPC_ARX@0.09@0.1','MPC2@0.12@0.1','MPC2_TOU_r@0.09@0.02','MPC2_ARX_rg@0.09@0.05'
+WB,WBU='WB@6@0.05','WB_u@3@0.1'      # water balance, observer and proportional level correction, no network
 P=lambda a:[a+str(s) for s in (0,1,2)]
-C={'c':[('Policy, operator, $m=0$',P('op_c')),('Policy, linear, $m=6$ cm',P('arx06_c')),('Policy, linear, $m=0$',P('arx_c')),('Policy, integrator, $m=9$ cm',P('int03_c')),('Policy, integrator, $m=0$',P('int_c')),('MPC, integrator$^{\\dagger}$',[TOU]),('MPC, linear$^{\\dagger}$',[ARX]),('MPC, integrator, flat tariff',[FLAT])],
-'u':[('Policy, operator, $m=0$',P('op_u')),('Policy, linear, $m=6$ cm',P('arx06_u')),('Policy, linear, $m=0$',P('arx_u')),('Policy, integrator, $m=3$ cm',P('int09_u')),('Policy, integrator, $m=0$',P('int_u')),('Rounded MPC, linear$^{\\dagger}$',[ARXR]),('Rounded MPC, integrator$^{\\dagger}$',[TOUR])],
+C={'c':[('Policy, operator, $m=0$',P('op_c')),('Policy, linear, $m=6$ cm',P('arx06_c')),('Policy, linear, $m=0$',P('arx_c')),('Policy, integrator, $m=9$ cm',P('int03_c')),('Policy, integrator, $m=0$',P('int_c')),('MPC, integrator$^{\\dagger}$',[TOU]),('MPC, linear$^{\\dagger}$',[ARX]),('MPC, integrator, flat tariff',[FLAT]),('Water balance, no network',[WB])],
+'u':[('Policy, operator, $m=0$',P('op_u')),('Policy, linear, $m=6$ cm',P('arx06_u')),('Policy, linear, $m=0$',P('arx_u')),('Policy, integrator, $m=3$ cm',P('int09_u')),('Policy, integrator, $m=0$',P('int_u')),('Rounded MPC, linear$^{\\dagger}$',[ARXR]),('Rounded MPC, integrator$^{\\dagger}$',[TOUR]),('Water balance, no network',[WBU])],
 'n':[('Policy, operator, $m=0$',P('op_c')),('Same, nominal training',P('opN_c')),('Policy, linear, $m=6$ cm',P('arx06_c')),('Same, nominal training',P('arx06N_c')),('MPC, integrator$^{\\dagger}$',[TOU]),('MPC, linear$^{\\dagger}$',[ARX])]}
 def arr(names,col,n0=.03,seeds=SEEDS):
     ix=pd.MultiIndex.from_product([seeds,DAYS]); return np.array([IX[(n,n0)][col].reindex(ix).to_numpy().reshape(len(seeds),3) for n in names])   # training seed x test seed x season
@@ -50,6 +51,8 @@ if __name__=='__main__':
         if n0!=.03 and k=='c': C[k]=[x for x in L if not x[0].endswith('integrator, $m=0$')]
         table(k,n0); C[k]=L
     print('--- only the 14 seeds added after all controllers were fixed'); [table(k,.03,list(range(17,31))) for k in 'cu']
+    print('--- confirmation run: fresh seeds 41-60, settings frozen beforehand (PROTOCOL.md)')
+    for k,n0 in (('c',.03),('u',.03),('c',.038),('u',.038)): print('n0 =',n0); table(k,n0,FRESH)
     print('--- whole units on the finer grid (228 segments, 900 s), difference from the operator policy')
     F=pd.read_csv('results/convergence.csv'); F=F[(F.segments==228)&(F.dt_s==900)].set_index(['controller','seed','start_day']).cost_J_1000_per_day
     g=lambda ns:np.array([[[F[(n,s,d)] for d in DAYS] for s in SEEDS] for n in ns]).mean((0,2)); b=g(P('op_u'))

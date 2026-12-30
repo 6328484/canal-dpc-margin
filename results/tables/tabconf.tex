@@ -1,0 +1,24 @@
+\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{2pt}
+\caption{Confirmation run: 60 weeks from 20 fresh seeds, all settings and the analysis fixed beforehand. The first cost column repeats the test weeks of Tables~\ref{tab:cont} and~\ref{tab:int}; all other columns refer to the fresh weeks. $^{\dagger}$~Margin 3~cm.}\label{tab:confirm}
+\begin{tabular}{lccccccc}\toprule
+&\multicolumn{2}{c}{$J$}&Out of&Difference&&Seeds&\\
+Controller&test&fresh&band, \%&from row 1&$p$&worse&Verdict\\\midrule
+\multicolumn{8}{l}{\emph{Continuous pump flow}}\\
+Policy, operator, $m=0$&37.34&37.39&0.3&--&--&--&--\\
+Policy, linear, $m=6$ cm&37.83&37.91&0.8&$+0.52\pm0.05$&$<0.001$&20/20&different\\
+Policy, linear, $m=0$&41.53&42.53&10.4&$+5.13\pm1.93$&$<0.001$&20/20&different\\
+Policy, integrator, $m=9$ cm&38.66&38.78&2.8&$+1.39\pm0.15$&$<0.001$&20/20&different\\
+Policy, integrator, $m=0$&41.15&41.38&12.0&$+3.98\pm0.33$&$<0.001$&20/20&different\\
+MPC, integrator$^{\dagger}$&37.85&37.89&0.4&$+0.50\pm0.06$&$<0.001$&20/20&different\\
+MPC, linear$^{\dagger}$&38.25&38.31&0.2&$+0.92\pm0.06$&$<0.001$&20/20&different\\
+MPC, integrator, flat tariff&38.11&38.09&0.2&$+0.70\pm0.09$&$<0.001$&20/20&different\\
+Water balance, no network&38.15&37.97&0.6&$+0.57\pm0.08$&$<0.001$&20/20&different\\
+\multicolumn{8}{l}{\emph{Whole pump units}}\\
+Policy, operator, $m=0$&41.78&41.75&1.2&--&--&--&--\\
+Policy, linear, $m=6$ cm&41.71&41.75&2.8&$+0.00\pm0.15$&0.98&9/20&equivalent\\
+Policy, linear, $m=0$&43.41&43.61&7.8&$+1.86\pm0.27$&$<0.001$&20/20&different\\
+Policy, integrator, $m=3$ cm&45.55&45.28&9.4&$+3.53\pm0.20$&$<0.001$&20/20&different\\
+Policy, integrator, $m=0$&45.46&45.34&10.4&$+3.59\pm0.30$&$<0.001$&20/20&different\\
+Rounded MPC, linear$^{\dagger}$&41.51&41.65&2.7&$-0.09\pm0.17$&0.52&7/20&equivalent\\
+Rounded MPC, integrator$^{\dagger}$&42.59&42.81&8.1&$+1.06\pm0.43$&$<0.001$&20/20&different\\
+Water balance, no network&44.34&44.28&1.2&$+2.53\pm0.22$&$<0.001$&20/20&different\\\bottomrule\end{tabular}\end{table}

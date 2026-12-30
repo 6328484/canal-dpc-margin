@@ -1,6 +1,6 @@
 """Figures of the paper from results/replay.json, results/runs.csv and results/week.npz -> results/figures/."""
 import json,numpy as np,pandas as pd,matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
-plt.rcParams.update({'font.size':8,'axes.spines.top':False,'axes.spines.right':False,'legend.frameon':False,'pdf.fonttype':42,'axes.titlelocation':'left'})
+plt.rcParams.update({'font.family':'Liberation Sans','mathtext.fontset':'custom','mathtext.rm':'Liberation Sans','mathtext.it':'Liberation Sans:italic','font.size':8,'axes.spines.top':False,'axes.spines.right':False,'legend.frameon':False,'pdf.fonttype':42,'axes.titlelocation':'left'})
 O='results/figures/'; C={'int':'#8C6BB1','arx':'#D95F02','op':'#1B6CA8'}; M={'int':'^','arx':'s','op':'o'}; LS={'int':':','arx':'--','op':'-'}; NM={'int':'Integrator','arx':'Linear, identified','op':'Neural operator'}
 R={r['n']:r for r in json.load(open('results/replay.json'))}
 f,a=plt.subplots(figsize=(3.7,2.6),layout='constrained')

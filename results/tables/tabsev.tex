@@ -1,0 +1,10 @@
+\begin{table}[t]\centering\footnotesize
+\caption{Size of the level deviations in the 60 test weeks: largest deviation of a week (mean over the weeks and worst week) and share of hours with at least one pool more than 15~cm from the target. $^{\dagger}$~Margin 3~cm.}\label{tab:sev}
+\begin{tabular}{lcccccc}\toprule
+&\multicolumn{3}{c}{Continuous pump flow}&\multicolumn{3}{c}{Whole pump units}\\\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Controller&mean, cm&worst, cm&hours, \%&mean, cm&worst, cm&hours, \%\\\midrule
+Policy, operator, $m=0$&11.6&17.4&0.13&14.3&20.8&0.70\\
+Policy, linear, $m=6$ cm&12.6&19.5&0.30&16.0&20.8&1.78\\
+MPC, integrator$^{\dagger}$&11.8&21.5&0.34&18.8&27.9&6.81\\
+MPC, linear$^{\dagger}$&11.8&19.0&0.18&14.6&20.1&0.58\\
+Water balance, no network&12.6&28.1&0.59&15.0&28.7&0.90\\\bottomrule\end{tabular}\end{table}

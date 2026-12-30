@@ -26,9 +26,10 @@ These scripts read only `results/`.
 | `results/convergence.csv` | the same for other grids and time steps |
 | `results/replay.json`, `results/replay_quantiles.json` | prediction error of each training model on the commands of its own policy |
 | `results/closed_loop_error.json` | error between the training model and the plant when the same policy runs in closed loop on each (Table 2) |
+| `results/numerical_checks.json` | level differences between grids, mass balance of the scheme, costs without sediment |
 | `results/week.npz` | the week shown in Fig. 3 |
 
-`week_set` is `tuning` (seeds 31, 32: choice of margins and observer gains) or `test` (seeds 11-30). Seeds 11-16 belong to the first version of the study; seeds 17-30 were added after the policies and their margins had been fixed. The predictive controllers were tuned again later, on the tuning weeks only (`MPC2_*`, and gains below 0.25 for `MPC_TOU`). The three weeks of one seed share random numbers, so the statistics use the **seed** as the independent unit.
+`week_set` is `tuning` (seeds 31, 32: choice of margins and observer gains) `test` (seeds 11-30) or `confirmation` (seeds 41-60, frozen settings, see [PROTOCOL.md](PROTOCOL.md)). Seeds 11-16 belong to the first version of the study; seeds 17-30 were added after the policies and their margins had been fixed. The predictive controllers were tuned again later, on the tuning weeks only (`MPC2_*`, and gains below 0.25 for `MPC_TOU`). The three weeks of one seed share random numbers, so the statistics use the **seed** as the independent unit.
 
 ### Controller names
 
@@ -43,7 +44,8 @@ These scripts read only `results/`.
 | `MPC_ARX@...`, `MPC_OP@...` | MPC on the linear model, on the operator |
 | `MPC_ARX_int` | integer-aware MPC on the linear model |
 | `MPC2_*` | the same with the pump ramp limit over the whole horizon; `_r`: pump flow rounded before the observer uses it, `_rg`: and gate flows optimised again |
-| **used in the paper** | `MPC_TOU@0.09@0.05`, `MPC_ARX@0.09@0.1`, `MPC2@0.12@0.1` (flat tariff), `MPC2_TOU_r@0.09@0.02`, `MPC2_ARX_rg@0.09@0.05` |
+| `WB@tau@L`, `WB_u@tau@L` | water-balance feedforward, observer and proportional level correction, no network (`_u`: whole units); used: `WB@6@0.05`, `WB_u@3@0.1` |
+| **MPC used in the paper** | `MPC_TOU@0.09@0.05`, `MPC_ARX@0.09@0.1`, `MPC2@0.12@0.1` (flat tariff), `MPC2_TOU_r@0.09@0.02`, `MPC2_ARX_rg@0.09@0.05` |
 | `MPC`, `MPC_r`, `MPC_ARX_r` | earlier versions, kept for the record; the rounded ones gave the unrounded flow to the observer |
 | `P`, `P_r` | local proportional control |
 
@@ -69,6 +71,7 @@ python3 dpc/train_policy.py op  1 0 1000 0.12 networks/fnet_data16.pt op      # 
 python3 dpc/train_policy.py arx 1 0 1000 0.06 - arx06
 python3 dpc/on_policy_error.py                                    # Table 1, Fig. 1
 python3 dpc/closed_loop_error.py                                  # Table 2
+python3 dpc/numerical_checks.py                                   # level convergence, mass balance, sediment switched off
 ```
 
 ## Folders
