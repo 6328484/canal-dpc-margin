@@ -1,4 +1,4 @@
-\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{2pt}
+\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{1.5pt}
 \caption{Whole pump units. Means over 60 test weeks (20 seeds) and, for policies, three training seeds. $J$ and penalty in thousands per day. Difference: mean over the 20 seeds with 95\% interval; $p$: exact sign-flip test, Holm-corrected; verdict: Section~\ref{sec:design}. $^{\dagger}$~Margin 3~cm.}\label{tab:int}
 \begin{tabular}{lccccccccc}\toprule
 &&&RMS&Out of&Starts&Difference&&Seeds&\\
@@ -6,6 +6,7 @@ Controller&$J$&Penalty&cm&band, \%&per day&from row 1&$p$&worse&Verdict\\\midrul
 Policy, operator, $m=0$&41.78&5.35&4.3&1.2&2.1&--&--&--&--\\
 Policy, linear, $m=6$ cm&41.71&5.26&4.9&2.7&1.6&$-0.07\pm0.17$&0.42&7/20&equivalent\\
 Policy, linear, $m=0$&43.41&7.08&6.6&7.9&1.2&$+1.64\pm0.37$&$<0.001$&20/20&different\\
+Policy, integrator, $m=3$ cm&45.55&9.18&6.6&9.8&2.2&$+3.77\pm0.67$&$<0.001$&20/20&different\\
 Policy, integrator, $m=0$&45.46&9.17&6.9&11.0&1.7&$+3.68\pm0.44$&$<0.001$&20/20&different\\
-Rounded MPC, linear$^{\dagger}$&42.02&5.57&6.3&3.5&1.0&$+0.24\pm0.26$&0.15&14/20&undecided\\
-Rounded MPC, integrator&43.29&7.04&7.0&8.1&1.3&$+1.51\pm0.53$&$<0.001$&18/20&different\\\bottomrule\end{tabular}\end{table}
+Rounded MPC, linear$^{\dagger}$&41.51&5.04&6.3&2.6&0.9&$-0.27\pm0.25$&0.071&4/20&undecided\\
+Rounded MPC, integrator$^{\dagger}$&42.59&6.10&7.0&7.5&0.9&$+0.81\pm0.37$&$<0.001$&18/20&different\\\bottomrule\end{tabular}\end{table}

@@ -11,6 +11,11 @@ from linear_model import MPC_ARX
 from operator_mpc import MPC_OP
 QU=15.
 def mk(n):
+    if n.startswith('MPC2'):              # pump ramp limit inside the optimisation; _r rounded, _rg rounded and gates optimised again; name@band@L
+        q=n.split('@'); k=q[0].split('_'); kw=dict(band=float(q[1]),L_obs=float(q[2])) if len(q)>1 else {}
+        c=(MPC_ARX if 'ARX' in k else MPC_TOU if 'TOU' in k else MPC)(**kw); c.w_ramp=1000.
+        if k[-1] in ('r','rg'): c.unit=QU; c.reopt=k[-1]=='rg'
+        return c
     if '@' in n:                      # name@band[@L] : controller plans with its own band and observer gain
         q=n.split('@'); kw=dict(band=float(q[1])); kw.update(tl=15.) if '_int' in q[0] else None
         if len(q)>2: kw['L_obs']=float(q[2])

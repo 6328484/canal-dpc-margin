@@ -1,0 +1,13 @@
+\begin{table}[t]\centering\small
+\caption{Closed-loop level error: the same policy on its training model and on the plant (300 initial states, 24~h, training seed 0). Largest error: maximum over four pools and 24~h of one trajectory. Last column: share of trajectories with a largest error not above the margin, in brackets the one-sided 95\% lower limit.}\label{tab:cl}
+\begin{tabular}{lccccccc}\toprule
+&&\multicolumn{2}{c}{RMS error, cm}&\multicolumn{3}{c}{Largest error, cm}&Within\\\cmidrule(lr){3-4}\cmidrule(lr){5-7}
+Training model&$m$, cm&at 6 h&at 24 h&median&95\% quantile&maximum&margin, \%\\\midrule
+Operator&0&1.1&1.0&2.8&5.9&8.3&--\\
+Linear&0&2.2&4.7&7.2&15.9&25.2&--\\
+Linear&6&2.1&3.8&5.8&13.1&24.1&53 (48)\\
+Linear&9&2.1&3.4&5.2&12.1&20.4&81 (77)\\
+Integrator&0&5.4&6.9&10.7&23.9&29.0&--\\
+Integrator&9&4.6&5.9&9.8&21.5&28.6&44 (39)\\
+Operator, units&0&2.0&2.8&7.2&15.3&24.9&--\\
+Linear, units&6&2.7&4.9&11.9&20.4&26.5&5 (3)\\\bottomrule\end{tabular}\end{table}

@@ -1,5 +1,5 @@
-\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{2pt}
-\caption{Continuous pump flow. Means over 60 test weeks (20 seeds) and, for policies, three training seeds. $J$ and penalty in thousands per day. Difference: mean over the 20 seeds with 95\% interval; $p$: exact sign-flip test, Holm-corrected; verdict: Section~\ref{sec:design}. Increases of the pump flow are counted in units of 15~m$^3$/s.}\label{tab:cont}
+\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{1.5pt}
+\caption{Continuous pump flow. Means over 60 test weeks (20 seeds) and, for policies, three training seeds. $J$ and penalty in thousands per day. Difference: mean over the 20 seeds with 95\% interval; $p$: exact sign-flip test, Holm-corrected; verdict: Section~\ref{sec:design}. Increases of the pump flow are counted in units of 15~m$^3$/s. $^{\dagger}$~Margin 3~cm.}\label{tab:cont}
 \begin{tabular}{lccccccccc}\toprule
 &&&RMS&Out of&Moves&Difference&&Seeds&\\
 Controller&$J$&Penalty&cm&band, \%&per day&from row 1&$p$&worse&Verdict\\\midrule
@@ -8,6 +8,6 @@ Policy, linear, $m=6$ cm&37.83&1.48&4.2&0.6&0.8&$+0.49\pm0.09$&$<0.001$&20/20&di
 Policy, linear, $m=0$&41.53&5.33&7.0&9.9&0.7&$+4.19\pm1.65$&$<0.001$&20/20&different\\
 Policy, integrator, $m=9$ cm&38.66&2.15&5.3&2.3&0.7&$+1.32\pm0.20$&$<0.001$&20/20&different\\
 Policy, integrator, $m=0$&41.15&4.92&6.9&11.9&0.8&$+3.80\pm0.42$&$<0.001$&20/20&different\\
-MPC, integrator&38.16&1.95&4.6&0.5&1.1&$+0.82\pm0.08$&$<0.001$&20/20&different\\
-MPC, linear&38.24&1.99&5.1&0.6&1.0&$+0.90\pm0.11$&$<0.001$&20/20&different\\
-MPC, integrator, flat tariff&38.32&1.68&3.8&0.1&0.7&$+0.98\pm0.06$&$<0.001$&20/20&different\\\bottomrule\end{tabular}\end{table}
+MPC, integrator$^{\dagger}$&37.85&1.59&4.5&0.4&0.8&$+0.51\pm0.08$&$<0.001$&20/20&different\\
+MPC, linear$^{\dagger}$&38.25&1.99&4.9&0.3&1.0&$+0.91\pm0.07$&$<0.001$&20/20&different\\
+MPC, integrator, flat tariff&38.11&1.47&3.9&0.2&0.5&$+0.77\pm0.11$&$<0.001$&20/20&different\\\bottomrule\end{tabular}\end{table}

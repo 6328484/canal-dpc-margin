@@ -57,15 +57,20 @@ class MPC_ARX(MPC_TOU):
         if not hasattr(s,'G'): s._build()
         up=np.r_[Qp_prev,gate_prev,tail_prev]
         if s.freeze: s.hy,s.hu,s.hd=[],[],[]; return super().solve(y0,D,tail_s,Yhead,Uinit,dhat,Qp_prev,gate_prev,tail_prev)
+        if s.fix0 is not None and s.hy: s.hy.pop(); s.hd.pop()      # second solve of the same hour
         N=s.N;yr=s.yref_now();Dt=D+dhat
         F=s.free(y0-yr,Dt,up)
         def fun(x):
             U=x.reshape(N,5);e=F+(s.G@x).reshape(N,4);b=np.sign(e)*np.maximum(abs(e)-s.band,0)
             J=s.w_y*(e**2).sum()+s.w_band*(b**2).sum();g=(s.G.T@(2*s.w_y*e+2*s.w_band*b).ravel()).reshape(N,5)
             t=U[:,4]-tail_s;J+=s.w_tail*(t**2).sum();g[:,4]+=2*s.w_tail*t;ce,dc=s.energy_cost(U[:,0],Yhead);J+=ce.sum();g[:,0]+=dc
-            dU=np.diff(np.vstack([up,U]),axis=0);J+=s.w_du*(dU**2).sum();h=2*s.w_du*dU;g+=h;g[:-1]-=h[1:]
+            dU=np.diff(np.vstack([up,U]),axis=0);J+=s.w_du*(dU**2).sum();h=2*s.w_du*dU
+            if s.w_ramp: r=np.sign(dU[:,0])*np.maximum(abs(dU[:,0])-15.,0);J+=s.w_ramp*(r**2).sum();h[:,0]+=2*s.w_ramp*r
+            g+=h;g[:-1]-=h[1:]
             return J,g.ravel()
-        R=minimize(fun,Uinit.ravel(),jac=True,method='L-BFGS-B',bounds=([(0,s.Qmax)]+[(0,140)]*3+[(0,60)])*N,options=dict(maxiter=300)); U=R.x.reshape(N,5)
+        bd=([(0,s.Qmax)]+[(0,140)]*3+[(0,60)])*N
+        if s.fix0 is not None: bd[0]=(s.fix0,s.fix0)
+        R=minimize(fun,Uinit.ravel(),jac=True,method='L-BFGS-B',bounds=bd,options=dict(maxiter=300)); U=R.x.reshape(N,5)
         s.hy.append(y0-yr); s.hd.append(Dt[0]); s._e1=(F+(s.G@R.x).reshape(N,4))[0]; s._u0=U[0].copy()
         return U,R
     def act(s,info):

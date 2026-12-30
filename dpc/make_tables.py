@@ -10,7 +10,7 @@ def main_table(k,n0,cap,lab,last):
     for l,m,r in S.table(k,n0,show=False):
         a='--&--&--&--' if r is None else f"${r['d']:+.2f}\\pm{r['ci']:.2f}$&{pv(r['holm'])}&{r['worse']}/{r['n']}&{eq(r)}"
         rows.append(f"{l}&{m[Jc]:.2f}&{m[Jc]-m[Ec]/7:.2f}&{m[Rc]:.1f}&{m[Bc]:.1f}&{m[Sc]:.1f}&{a}\\\\")
-    return ("\\begin{table}[t]\\centering\\footnotesize\\setlength{\\tabcolsep}{2pt}\n\\caption{"+cap+"}\\label{"+lab+"}\n\\begin{tabular}{lccccccccc}\\toprule\n&&&RMS&Out of&"+last[0]+"&Difference&&Seeds&\\\\\nController&$J$&Penalty&cm&band, \\%&"+last[1]+"&from row 1&$p$&worse&Verdict\\\\\\midrule\n"+"\n".join(rows)+"\\bottomrule\\end{tabular}\\end{table}\n")
+    return ("\\begin{table}[t]\\centering\\footnotesize\\setlength{\\tabcolsep}{1.5pt}\n\\caption{"+cap+"}\\label{"+lab+"}\n\\begin{tabular}{lccccccccc}\\toprule\n&&&RMS&Out of&"+last[0]+"&Difference&&Seeds&\\\\\nController&$J$&Penalty&cm&band, \\%&"+last[1]+"&from row 1&$p$&worse&Verdict\\\\\\midrule\n"+"\n".join(rows)+"\\bottomrule\\end{tabular}\\end{table}\n")
 N=" Means over 60 test weeks (20 seeds) and, for policies, three training seeds. $J$ and penalty in thousands per day. Difference: mean over the 20 seeds with 95\\% interval; $p$: exact sign-flip test, Holm-corrected; verdict: Section~\\ref{sec:design}."
 def rough():
     R={}
@@ -27,15 +27,15 @@ def rough():
 def nominal():
     r=[]
     for l,ref,new in (('Operator, $m=0$',S.P('op_c'),S.P('opN_c')),('Linear, $m=6$ cm',S.P('arx06_c'),S.P('arx06N_c'))):
-        c=S.comp(new,ref); r.append((l,S.arr(ref,Jc).mean(),S.arr(new,Jc).mean(),c,S.comp(['MPC_TOU@0.12@0.25'],new)))
+        c=S.comp(new,ref); r.append((l,S.arr(ref,Jc).mean(),S.arr(new,Jc).mean(),c,S.comp([S.TOU],new)))
     q=S.holm(np.array([a[3]['p'] for a in r]+[a[4]['p'] for a in r]))
     rows=[f"{l}&{a:.2f}&{b:.2f}&${c['d']:+.2f}\\pm{c['ci']:.2f}$&{pv(q[i])}&${e['d']:+.2f}\\pm{e['ci']:.2f}$&{pv(q[i+2])}\\\\" for i,(l,a,b,c,e) in enumerate(r)]
     print('\n'.join(rows))
-    return "\\begin{table}[t]\\centering\\footnotesize\n\\caption{Policies trained with and without random deviations of the demand from the plan (continuous pump flow, 20 seeds). MPC: integrator model, $J="+f"{S.arr(['MPC_TOU@0.12@0.25'],Jc).mean():.2f}"+"$.}\\label{tab:nom}\n\\begin{tabular}{lcccccc}\\toprule\n&\\multicolumn{2}{c}{$J$, training}&\\multicolumn{2}{c}{Nominal minus random}&\\multicolumn{2}{c}{MPC minus nominal policy}\\\\\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}\\cmidrule(lr){6-7}\nPolicy&random&nominal&difference&$p$&difference&$p$\\\\\\midrule\n"+"\n".join(rows)+"\\bottomrule\\end{tabular}\\end{table}\n"
+    return "\\begin{table}[t]\\centering\\footnotesize\n\\caption{Policies trained with and without random deviations of the demand from the plan (continuous pump flow, 20 seeds). MPC: integrator model, $J="+f"{S.arr([S.TOU],Jc).mean():.2f}"+"$.}\\label{tab:nom}\n\\begin{tabular}{lcccccc}\\toprule\n&\\multicolumn{2}{c}{$J$, training}&\\multicolumn{2}{c}{Nominal minus random}&\\multicolumn{2}{c}{MPC minus nominal policy}\\\\\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}\\cmidrule(lr){6-7}\nPolicy&random&nominal&difference&$p$&difference&$p$\\\\\\midrule\n"+"\n".join(rows)+"\\bottomrule\\end{tabular}\\end{table}\n"
 def conv():
     D=pd.read_csv('results/convergence.csv'); G=[(57,1800),(114,1800),(228,1800),(456,1800),(114,900),(228,900),(456,450)]
-    L=[('op_c0','Policy, operator'),('arx06_c0','Policy, linear, $m=6$ cm'),('arx_c0','Policy, linear, $m=0$'),('MPC_TOU@0.12@0.25','MPC, integrator'),('MPC_ARX@0.12@0.1','MPC, linear'),('op_u0','Policy, operator, units'),('MPC_ARX_r@0.09@0.1','Rounded MPC, linear, units')]
-    P=D.pivot_table(index='controller',columns=['segments','dt_s'],values=Jc); rows=[l+'&'+'&'.join(f"{P.loc[n,g]:.2f}" for g in G)+'\\\\' for n,l in L]; print('\n'.join(rows))
+    L=[('op_c0','Policy, operator'),('arx06_c0','Policy, linear, $m=6$ cm'),('arx_c0','Policy, linear, $m=0$'),(S.TOU,'MPC, integrator'),(S.ARX,'MPC, linear'),('op_u0','Policy, operator, units'),('arx06_u0','Policy, linear, $m=6$ cm, units'),(S.ARXR,'Rounded MPC, linear, units')]
+    D=D[D.seed.isin([11,12])]; P=D.pivot_table(index='controller',columns=['segments','dt_s'],values=Jc); rows=[l+'&'+'&'.join(f"{P.loc[n,g]:.2f}" for g in G)+'\\\\' for n,l in L]; print('\n'.join(rows))
     return "\\begin{table}[t]\\centering\\footnotesize\\setlength{\\tabcolsep}{4pt}\n\\caption{Cost $J$ on other grids and time steps (six test weeks, training seed 0). Bold: discretisation used in this paper.}\\label{tab:conv}\n\\begin{tabular}{lccccccc}\\toprule\nSegments&57&\\textbf{114}&228&456&114&228&456\\\\\nTime step, s&1800&\\textbf{1800}&1800&1800&900&900&450\\\\\\midrule\n"+"\n".join(rows)+"\\bottomrule\\end{tabular}\\end{table}\n"
 def margin():
     rows=[]
@@ -47,5 +47,10 @@ def margin():
             if r: print(m,k,{x:round(float(y),4) for x,y in r.items()})
         rows.append(f"{m}&"+'&'.join(c)+'\\\\')
     return "\\begin{table}[t]\\centering\\footnotesize\n\\caption{Policy trained through the linear model with other margins: 60 test weeks, three training seeds. Difference from $m=6$~cm with 95\\% interval over the 20 seeds. The test weeks were not used to choose the margin.}\\label{tab:margin}\n\\begin{tabular}{ccccccc}\\toprule\n&\\multicolumn{3}{c}{Continuous pump flow}&\\multicolumn{3}{c}{Whole pump units}\\\\\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}\n$m$, cm&$J$&out of band, \\%&difference&$J$&out of band, \\%&difference\\\\\\midrule\n"+"\n".join(rows)+"\\bottomrule\\end{tabular}\\end{table}\n"
-J=[('tabm',margin),('tabc',lambda:main_table('c',.03,"Continuous pump flow."+N+" Increases of the pump flow are counted in units of 15~m$^3$/s.",'tab:cont',('Moves','per day'))),('tabu',lambda:main_table('u',.03,"Whole pump units."+N+" $^{\\dagger}$~Margin 3~cm.",'tab:int',('Starts','per day'))),('tabr',rough),('tabn',nominal),('tabconv',conv)]
+def cl():
+    import json
+    N={'op_c0':'Operator','arx_c0':'Linear','arx06_c0':'Linear','arx03_c0':'Linear','int_c0':'Integrator','int03_c0':'Integrator','op_u0':'Operator, units','arx06_u0':'Linear, units'}; R={r['policy']:r for r in json.load(open('results/closed_loop_error.json'))}
+    rows=[f"{l}&{R[n]['margin_cm']}&{R[n]['rms_h6']:.1f}&{R[n]['rms_h24']:.1f}&{R[n]['max_median']:.1f}&{R[n]['max_q95']:.1f}&{R[n]['max_max']:.1f}&"+(f"{100*R[n]['share_within_margin']:.0f} ({100*R[n]['share_low95']:.0f})" if R[n]['margin_cm'] else '--')+'\\\\' for n,l in N.items()]
+    return "\\begin{table}[t]\\centering\\small\n\\caption{Closed-loop level error: the same policy on its training model and on the plant (300 initial states, 24~h, training seed 0). Largest error: maximum over four pools and 24~h of one trajectory. Last column: share of trajectories with a largest error not above the margin, in brackets the one-sided 95\\% lower limit.}\\label{tab:cl}\n\\begin{tabular}{lccccccc}\\toprule\n&&\\multicolumn{2}{c}{RMS error, cm}&\\multicolumn{3}{c}{Largest error, cm}&Within\\\\\\cmidrule(lr){3-4}\\cmidrule(lr){5-7}\nTraining model&$m$, cm&at 6 h&at 24 h&median&95\\% quantile&maximum&margin, \\%\\\\\\midrule\n"+"\n".join(rows)+"\\bottomrule\\end{tabular}\\end{table}\n"
+J=[('tabcl',cl),('tabm',margin),('tabc',lambda:main_table('c',.03,"Continuous pump flow."+N+" Increases of the pump flow are counted in units of 15~m$^3$/s. $^{\\dagger}$~Margin 3~cm.",'tab:cont',('Moves','per day'))),('tabu',lambda:main_table('u',.03,"Whole pump units."+N+" $^{\\dagger}$~Margin 3~cm.",'tab:int',('Starts','per day'))),('tabr',rough),('tabn',nominal),('tabconv',conv)]
 for n,f in J: open(f'{O}/{n}.tex','w').write(f()); print('written',n)

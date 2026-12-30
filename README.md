@@ -25,9 +25,10 @@ These scripts read only `results/`.
 | `results/runs.csv` | one line per controller, training seed, test week and roughness: cost J and its parts, energy bill, shortage, spill, level RMS, share of time outside the 12 cm band and the 15 cm limit, largest deviation, pump starts |
 | `results/convergence.csv` | the same for other grids and time steps |
 | `results/replay.json`, `results/replay_quantiles.json` | prediction error of each training model on the commands of its own policy |
+| `results/closed_loop_error.json` | error between the training model and the plant when the same policy runs in closed loop on each (Table 2) |
 | `results/week.npz` | the week shown in Fig. 3 |
 
-`week_set` is `tuning` (seeds 31, 32: choice of margins and observer gains) or `test` (seeds 11-30). Seeds 11-16 belong to the first version of the study; seeds 17-30 were added after all controllers had been fixed. The three weeks of one seed share random numbers, so the statistics use the **seed** as the independent unit.
+`week_set` is `tuning` (seeds 31, 32: choice of margins and observer gains) or `test` (seeds 11-30). Seeds 11-16 belong to the first version of the study; seeds 17-30 were added after the policies and their margins had been fixed. The predictive controllers were tuned again later, on the tuning weeks only (`MPC2_*`, and gains below 0.25 for `MPC_TOU`). The three weeks of one seed share random numbers, so the statistics use the **seed** as the independent unit.
 
 ### Controller names
 
@@ -38,10 +39,12 @@ These scripts read only `results/`.
 | `int03_c0` | policy trained through the integrator, margin 9 cm |
 | `opN_`, `arx06N_` | the same trained **without** random deviations of demand from the plan |
 | `op300_`, `op1500_`, `opS1_`, `opS2_` | operator trained on 300 or 1500 trajectories, or with network seed 1 or 2 |
-| `MPC_TOU@0.12@0.25` | MPC on the integrator: planning band 0.12 m, observer gain 0.25 |
+| `MPC_TOU@0.12@0.25` | MPC on the integrator: planning band 0.12 m (12 cm minus the margin), observer gain 0.25 |
 | `MPC_ARX@...`, `MPC_OP@...` | MPC on the linear model, on the operator |
-| `MPC_r`, `MPC_ARX_r`, `MPC_ARX_int` | pump flow rounded to units; integer-aware MPC |
-| `MPC` | MPC on the integrator with a flat tariff |
+| `MPC_ARX_int` | integer-aware MPC on the linear model |
+| `MPC2_*` | the same with the pump ramp limit over the whole horizon; `_r`: pump flow rounded before the observer uses it, `_rg`: and gate flows optimised again |
+| **used in the paper** | `MPC_TOU@0.09@0.05`, `MPC_ARX@0.09@0.1`, `MPC2@0.12@0.1` (flat tariff), `MPC2_TOU_r@0.09@0.02`, `MPC2_ARX_rg@0.09@0.05` |
+| `MPC`, `MPC_r`, `MPC_ARX_r` | earlier versions, kept for the record; the rounded ones gave the unrounded flow to the observer |
 | `P`, `P_r` | local proportional control |
 
 ## Run the simulations again
@@ -49,7 +52,7 @@ These scripts read only `results/`.
 ```bash
 export PYTHONPATH=simulator:dpc OMP_NUM_THREADS=1
 # closed loop: <first seed>:<number of seeds> <controllers> <Manning n0>; writes res/*.json
-python3 dpc/closed_loop.py 11:20 op_c0,op_c1,op_c2,MPC_TOU@0.12@0.25 0.03
+python3 dpc/closed_loop.py 11:20 op_c0,op_c1,op_c2,MPC_TOU@0.09@0.05 0.03
 python3 dpc/convergence.py           # other grids and time steps, writes conv/*.json
 python3 dpc/collect.py               # res/, conv/ -> results/*.csv (replaces them by what is in res/ and conv/)
 ```
@@ -65,6 +68,7 @@ python3 dpc/linear_model.py                                       # least-square
 python3 dpc/train_policy.py op  1 0 1000 0.12 networks/fnet_data16.pt op      # model, units, seed, iterations, band, weights, name
 python3 dpc/train_policy.py arx 1 0 1000 0.06 - arx06
 python3 dpc/on_policy_error.py                                    # Table 1, Fig. 1
+python3 dpc/closed_loop_error.py                                  # Table 2
 ```
 
 ## Folders

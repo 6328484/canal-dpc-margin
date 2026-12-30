@@ -18,7 +18,7 @@ for a,u,t in zip(ax,'cu',('a  Continuous pump flow','b  Whole pump units')):
     a.set(xlabel='Margin $m$, cm',xticks=mg,title=t)
 ax[0].set_ylabel('Cost $J$, thousand per day'); ax[0].set_ylim(37,43.6); ax[1].set_ylim(41,48); f.legend(*ax[0].get_legend_handles_labels(),loc='outside lower center',ncols=3); f.savefig(O+'fig2.pdf'); plt.close(f)
 W=np.load('results/week.npz'); T=(np.arange(168)+6)/24; f,ax=plt.subplots(2,1,figsize=(6,3.9),sharex=True,layout='constrained')
-for n,l,c,s in (('arx_c0','Policy, linear, no margin','#D95F02','--'),('MPC_TOU@0.12@0.25','MPC, integrator','#6B6B6B','-'),('op_c0','Policy, operator','#1B6CA8','-')):
+for n,l,c,s in (('arx_c0','Policy, linear, no margin','#D95F02','--'),('MPC_TOU@0.09@0.05','MPC, integrator','#6B6B6B','-'),('op_c0','Policy, operator','#1B6CA8','-')):
     ax[0].plot(T+1/24,100*W[n+'|e'][:168,0],s,color=c,lw=1.3,label=l); ax[1].step(T,W[n+'|Q'][:168],s,color=c,lw=1.2,where='post')
 ax[0].axhspan(-12,12,color='#6B6B6B',alpha=.13,lw=0); [ax[1].axvspan(d+.75,min(d+22/24,7.3),color='#6B6B6B',alpha=.18,lw=0) for d in range(7)]
-ax[0].set_ylabel('Level deviation, cm'); ax[1].set(ylabel='Pump flow, m$^3$/s',xlabel='Day',xlim=(.2,7.3)); f.legend(*ax[0].get_legend_handles_labels(),loc='outside lower center',ncols=3); f.savefig(O+'fig3.pdf'); print('figures written')
+[a.set_title(x,fontweight='bold') for a,x in zip(ax,'ab')]; ax[0].set_ylabel('Level deviation, cm'); ax[1].set(ylabel='Pump flow, m$^3$/s',xlabel='Day',xlim=(.2,7.3)); f.legend(*ax[0].get_legend_handles_labels(),loc='outside lower center',ncols=3); f.savefig(O+'fig3.pdf'); print('figures written')

@@ -30,6 +30,10 @@ class MPC(Base):
         if name:
             self.name = name
         self.level_offsets = level_offsets
+        self.w_ramp = 0.0       # > 0: pump ramp limit inside the horizon (quadratic penalty on the excess over 15 m3/s per hour)
+        self.unit = 0.0         # > 0: pump flow in whole units of this size
+        self.reopt = False      # gates optimised again after the pump flow has been rounded
+        self.fix0 = None
 
     # ------------------------------------------------------------------ setup
     def reset(self, plant, scen):
@@ -114,6 +118,10 @@ class MPC(Base):
             dU = np.diff(np.vstack([u_prev0[None, :], U]), axis=0)
             J += self.w_du * np.sum(dU ** 2)
             gdu = 2 * self.w_du * dU
+            if self.w_ramp:
+                x = np.sign(dU[:, 0]) * np.maximum(np.abs(dU[:, 0]) - 15.0, 0.0)
+                J += self.w_ramp * np.sum(x ** 2)
+                gdu[:, 0] += 2 * self.w_ramp * x
             gU += gdu
             gU[:-1] -= gdu[1:]
             # adjoint of the level model
@@ -123,6 +131,8 @@ class MPC(Base):
 
         bounds = [(0.0, self.Qmax)] + [(0.0, 140.0)] * 3 + [(0.0, 60.0)]
         bounds = bounds * N
+        if self.fix0 is not None:
+            bounds[0] = (self.fix0, self.fix0)
         res = minimize(fun, Uinit.ravel(), jac=True, method="L-BFGS-B", bounds=bounds,
                        options=dict(maxiter=200, ftol=1e-10, gtol=1e-6))
         return res.x.reshape(N, 5), res
@@ -149,6 +159,17 @@ class MPC(Base):
         u0 = U[0].copy()
         # first-move limit (pump start/stop practice)
         u0[0] = float(np.clip(u0[0], Qp_prev - 15.0, Qp_prev + 15.0))
+        if self.unit:                                      # round before the observer and the model history see the command
+            m0 = round(Qp_prev / self.unit)
+            q = self.unit * float(np.clip(np.clip(round(u0[0] / self.unit), m0 - 1, m0 + 1), 0, int(self.Qmax // self.unit)))
+            if self.reopt:
+                self.fix0 = q
+                U0 = U.copy(); U0[0, 0] = q
+                U, res = self.solve(y, D, tail_s, info["Yhead"], U0, self.dhat, Qp_prev, gate_prev, tail_prev)
+                self.fix0 = None
+                self.U_prev = U
+                u0 = U[0].copy()
+            u0[0] = q
         net = self.E @ u0
         self.y_pred = y + (self.dtc / self.A) * (net - D[0] - self.dhat)
         return dict(Qp=u0[0], gate_Q=u0[1:4], tail_Q=u0[4])
