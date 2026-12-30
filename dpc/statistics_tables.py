@@ -10,7 +10,7 @@ D=pd.read_csv('results/runs.csv'); D=D[D.week_set=='test']; SEEDS=list(range(11,
 IX={k:g.set_index(['seed','start_day']) for k,g in D.groupby(['controller','manning_n0'])}
 P=lambda a:[a+str(s) for s in (0,1,2)]
 C={'c':[('Policy, operator, $m=0$',P('op_c')),('Policy, linear, $m=6$ cm',P('arx06_c')),('Policy, linear, $m=0$',P('arx_c')),('Policy, integrator, $m=9$ cm',P('int03_c')),('Policy, integrator, $m=0$',P('int_c')),('MPC, integrator',['MPC_TOU@0.12@0.25']),('MPC, linear',['MPC_ARX@0.12@0.1']),('MPC, integrator, flat tariff',['MPC'])],
-'u':[('Policy, operator, $m=0$',P('op_u')),('Policy, linear, $m=6$ cm',P('arx06_u')),('Policy, linear, $m=0$',P('arx_u')),('Policy, integrator, $m=0$',P('int_u')),('Rounded MPC, linear, $m=3$ cm',['MPC_ARX_r@0.09@0.1']),('Rounded MPC, integrator',['MPC_r@0.12@0.25'])],
+'u':[('Policy, operator, $m=0$',P('op_u')),('Policy, linear, $m=6$ cm',P('arx06_u')),('Policy, linear, $m=0$',P('arx_u')),('Policy, integrator, $m=0$',P('int_u')),('Rounded MPC, linear$^{\\dagger}$',['MPC_ARX_r@0.09@0.1']),('Rounded MPC, integrator',['MPC_r@0.12@0.25'])],
 'n':[('Policy, operator, $m=0$',P('op_c')),('Same, nominal training',P('opN_c')),('Policy, linear, $m=6$ cm',P('arx06_c')),('Same, nominal training',P('arx06N_c')),('MPC, integrator',['MPC_TOU@0.12@0.25']),('MPC, linear',['MPC_ARX@0.12@0.1'])]}
 def arr(names,col,n0=.03,seeds=SEEDS):
     ix=pd.MultiIndex.from_product([seeds,DAYS]); return np.array([IX[(n,n0)][col].reindex(ix).to_numpy().reshape(len(seeds),3) for n in names])   # training seed x test seed x season
@@ -44,11 +44,7 @@ def table(k,n0=.03,seeds=SEEDS,show=True):
     return out
 if __name__=='__main__':
     for k,n0 in (('c',.03),('u',.03),('n',.03),('c',.038),('u',.038)):
-        try: print('---',k,n0); C2=dict(C); 
-        except Exception: pass
-        L=C[k]
+        print('---',{'c':'continuous flow','u':'whole units','n':'ablation: training without demand deviations'}[k],'n0 =',n0); L=C[k]
         if n0!=.03 and k=='c': C[k]=[x for x in L if not x[0].endswith('integrator, $m=0$')]
-        try: table(k,n0)
-        except KeyError as e: print('missing',e)
-        C[k]=L
-    print('--- fresh seeds 17-30 only'); [table(k,.03,list(range(17,31))) for k in 'cu']
+        table(k,n0); C[k]=L
+    print('--- only the 14 seeds added after all controllers were fixed'); [table(k,.03,list(range(17,31))) for k in 'cu']

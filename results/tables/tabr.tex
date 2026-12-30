@@ -1,0 +1,20 @@
+\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{2pt}
+\caption{Rougher canal ($n_0=0.038$), same weeks and statistics as in Tables~\ref{tab:cont} and~\ref{tab:int}. Mean and median over the 20 seeds. $^{\dagger}$~Margin 3~cm.}\label{tab:rough}
+\begin{tabular}{lccccccc}\toprule
+&\multicolumn{2}{c}{$J$}&Out of&Difference&&Seeds&\\
+Controller&mean&median&band, \%&from row 1&$p$&worse&Verdict\\\midrule
+\multicolumn{8}{l}{\emph{Continuous pump flow}}\\
+Policy, operator, $m=0$&56.8&54.9&15&--&--&--&--\\
+Policy, linear, $m=6$ cm&62.0&58.4&17&$+5.2\pm1.3$&$<0.001$&20/20&different\\
+Policy, linear, $m=0$&119.4&108.5&31&$+62.6\pm10.7$&$<0.001$&20/20&different\\
+Policy, integrator, $m=9$ cm&63.1&58.2&14&$+6.3\pm1.2$&$<0.001$&20/20&different\\
+MPC, integrator&61.4&58.2&19&$+4.6\pm1.4$&$<0.001$&19/20&different\\
+MPC, linear&56.2&54.3&19&$-0.6\pm1.1$&0.56&11/20&undecided\\
+MPC, integrator, flat tariff&55.4&54.3&16&$-1.4\pm3.1$&0.56&11/20&undecided\\
+\multicolumn{8}{l}{\emph{Whole pump units}}\\
+Policy, operator, $m=0$&62.2&59.3&18&--&--&--&--\\
+Policy, linear, $m=6$ cm&74.3&70.1&18&$+12.1\pm2.7$&$<0.001$&19/20&different\\
+Policy, linear, $m=0$&86.6&81.2&23&$+24.4\pm3.6$&$<0.001$&20/20&different\\
+Policy, integrator, $m=0$&71.1&66.8&23&$+8.8\pm2.0$&$<0.001$&20/20&different\\
+Rounded MPC, linear$^{\dagger}$&61.5&59.6&22&$-0.7\pm2.4$&0.56&11/20&undecided\\
+Rounded MPC, integrator&73.7&69.5&27&$+11.5\pm2.4$&$<0.001$&19/20&different\\\bottomrule\end{tabular}\end{table}

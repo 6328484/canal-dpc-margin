@@ -1,0 +1,7 @@
+\begin{table}[t]\centering\footnotesize
+\caption{Policies trained with and without random deviations of the demand from the plan (continuous pump flow, 20 seeds). MPC: integrator model, $J=38.16$.}\label{tab:nom}
+\begin{tabular}{lcccccc}\toprule
+&\multicolumn{2}{c}{$J$, training}&\multicolumn{2}{c}{Nominal minus random}&\multicolumn{2}{c}{MPC minus nominal policy}\\\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Policy&random&nominal&difference&$p$&difference&$p$\\\midrule
+Operator, $m=0$&37.34&37.38&$+0.04\pm0.32$&1.00&$+0.78\pm0.36$&0.0019\\
+Linear, $m=6$ cm&37.83&38.10&$+0.27\pm0.72$&1.00&$+0.06\pm0.71$&1.00\\\bottomrule\end{tabular}\end{table}
