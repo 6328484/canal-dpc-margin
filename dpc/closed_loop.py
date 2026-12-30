@@ -9,8 +9,10 @@ from eval_units import rounded,DPCU
 from integer_mpc import MIMPC,MIMPC_ARX
 from linear_model import MPC_ARX
 from operator_mpc import MPC_OP
+import water_balance
 QU=15.
 def mk(n):
+    if n.startswith('WB'): return water_balance.make(n)      # water balance without a network
     if n.startswith('MPC2'):              # pump ramp limit inside the optimisation; _r rounded, _rg rounded and gates optimised again; name@band@L
         q=n.split('@'); k=q[0].split('_'); kw=dict(band=float(q[1]),L_obs=float(q[2])) if len(q)>1 else {}
         c=(MPC_ARX if 'ARX' in k else MPC_TOU if 'TOU' in k else MPC)(**kw); c.w_ramp=1000.
